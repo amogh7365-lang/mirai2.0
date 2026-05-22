@@ -1,0 +1,50 @@
+Loaded as API: https://openbmb-voxcpm-demo.hf.space
+Client.predict() Usage Info
+---------------------------
+Named API endpoints: 3
+
+ - predict(checked, api_name="/_on_toggle_instant") -> (key, key)
+    Parameters:
+     - [Checkbox] checked: bool (not required, defaults to:   False)  
+    Returns:
+     - [Textbox] key: str 
+     - [Textbox] key: str 
+
+ - predict(checked, audio_path, api_name="/_run_asr_if_needed") -> key
+    Parameters:
+     - [Checkbox] checked: bool (not required, defaults to:   False)  
+     - [Audio] audio_path: filepath (required)  (The FileData class is a subclass of the GradioModel class that represents a file object within a Gradio interface. It is used to store file data and metadata when a file is uploaded.
+
+Attributes:
+    path: The server file path where the file is stored.
+    url: The normalized server URL pointing to the file.
+    size: The size of the file in bytes.
+    orig_name: The original filename before upload.
+    mime_type: The MIME type of the file.
+    is_stream: Indicates whether the file is a stream.
+    meta: Additional metadata used internally (should not be changed).) 
+    Returns:
+     - [Textbox] key: str 
+
+ - predict(text_input, control_instruction, reference_wav_path_input, use_prompt_text, prompt_text_input, cfg_value_input, do_normalize, denoise, api_name="/generate") -> key
+    Parameters:
+     - [Textbox] text_input: str (not required, defaults to:   VoxCPM2 is a creative multilingual TTS model from ModelBest, designed to generate highly realistic speech.)  
+     - [Textbox] control_instruction: str (not required, defaults to:   )  
+     - [Audio] reference_wav_path_input: filepath | None (not required, defaults to:   None)  (The FileData class is a subclass of the GradioModel class that represents a file object within a Gradio interface. It is used to store file data and metadata when a file is uploaded.
+
+Attributes:
+    path: The server file path where the file is stored.
+    url: The normalized server URL pointing to the file.
+    size: The size of the file in bytes.
+    orig_name: The original filename before upload.
+    mime_type: The MIME type of the file.
+    is_stream: Indicates whether the file is a stream.
+    meta: Additional metadata used internally (should not be changed).) 
+     - [Checkbox] use_prompt_text: bool (not required, defaults to:   False)  
+     - [Textbox] prompt_text_input: str (not required, defaults to:   )  
+     - [Slider] cfg_value_input: float (not required, defaults to:   2.0)  
+     - [Checkbox] do_normalize: bool (not required, defaults to:   False)  
+     - [Checkbox] denoise: bool (not required, defaults to:   False)  
+    Returns:
+     - [Audio] key: filepath 
+

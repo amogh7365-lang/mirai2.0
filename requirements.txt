@@ -1,0 +1,22 @@
+# Python dependencies for Mirai Interview Agent Voice System
+# Install with: pip install -r requirements.txt
+
+# Core AI/ML
+groq>=0.4.0                    # Groq API for LLM (Llama 3.3) and STT (Whisper)
+python-dotenv>=1.0.0           # Environment variable management
+
+# Text-to-Speech (Old system - Edge TTS)
+edge-tts>=6.1.0                # Microsoft Edge TTS (fast, reliable, free)
+
+# Gemini Live API (New system - Real-time bidirectional audio/video)
+google-genai>=0.2.0            # Google Gemini API client
+opencv-python>=4.8.0           # Video capture and processing
+pyaudio>=0.2.13                # Audio input/output
+pillow>=10.0.0                 # Image processing
+mss>=9.0.0                     # Screen capture (optional)
+
+# Optional: Advanced TTS (currently disabled due to latency)
+# gradio-client>=0.10.0        # For CosyVoice/VoxCPM integration
+
+# PDF Processing (for resume parsing)
+pypdfium2>=4.0.0               # PDF rendering without DLL issues

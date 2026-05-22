@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Agent Test</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #0a0a0a;
+            color: #fff;
+        }
+        .container {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 30px;
+        }
+        h1 {
+            color: #06b6d4;
+            margin-bottom: 10px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-weight: 600;
+        }
+        .status.success { background: #10b98144; color: #10b981; }
+        .status.error { background: #ef444444; color: #ef4444; }
+        .status.info { background: #3b82f644; color: #3b82f6; }
+        button {
+            background: #06b6d4;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            margin: 10px 10px 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 12px;
+        }
+        button:hover { background: #0891b2; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        #response {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 200px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .streaming {
+            color: #06b6d4;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .model-toggle {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .model-toggle button {
+            flex: 1;
+        }
+        .model-toggle button.active {
+            background: #8b5cf6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 Interview Agent Test</h1>
+        <p style="color: #888; margin-bottom: 30px;">Test the Unified Interviewer streaming chat functionality</p>
+        
+        <div id="status" class="status info">Ready to test</div>
+        
+        <div class="model-toggle">
+            <button id="fastBtn" class="active" onclick="setModel('fast')">⚡ Fast (llama-3.1-8b)</button>
+            <button id="deepBtn" onclick="setModel('deep')">🧠 Deep (llama-3.3-70b)</button>
+        </div>
+        
+        <button onclick="testBasicChat()">Test Basic Chat</button>
+        <button onclick="testStreaming()">Test Streaming</button>
+        <button onclick="testSystemDesign()">Test System Design Question</button>
+        <button onclick="clearResponse()">Clear</button>
+        
+        <div id="response"></div>
+    </div>
+
+    <script>
+        let currentModel = 'fast';
+        const models = {
+            fast: 'llama-3.1-8b-instant',
+            deep: 'llama-3.3-70b-versatile'
+        };
+
+        function setModel(model) {
+            currentModel = model;
+            document.getElementById('fastBtn').classList.toggle('active', model === 'fast');
+            document.getElementById('deepBtn').classList.toggle('active', model === 'deep');
+            updateStatus(`Model set to: ${models[model]}`, 'info');
+        }
+
+        function updateStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+
+        function clearResponse() {
+            document.getElementById('response').textContent = '';
+        }
+
+        async function testBasicChat() {
+            updateStatus('Testing basic chat...', 'info');
+            clearResponse();
+            
+            const messages = [
+                { role: 'system', content: 'You are a technical interviewer. Be concise.' },
+                { role: 'user', content: 'What is a closure in JavaScript?' }
+            ];
+
+            try {
+                const response = await fetch('http://localhost:3000/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        messages, 
+                        model: models[currentModel],
+                        stream: false 
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Request failed');
+                }
+
+                const data = await response.json();
+                const content = data.choices[0]?.message?.content || 'No response';
+                
+                document.getElementById('response').textContent = content;
+                updateStatus('✅ Basic chat test successful!', 'success');
+            } catch (error) {
+                document.getElementById('response').textContent = `Error: ${error.message}`;
+                updateStatus(`❌ Test failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function testStreaming() {
+            updateStatus('Testing streaming...', 'info');
+            clearResponse();
+            
+            const responseDiv = document.getElementById('response');
+            responseDiv.innerHTML = '<span class="streaming">● Streaming...</span>\n\n';
+            
+            const messages = [
+                { role: 'system', content: 'You are a Lead Architect conducting a technical interview. Be concise and sharp.' },
+                { role: 'user', content: 'Explain the CAP theorem and give me a real-world example.' }
+            ];
+
+            try {
+                const response = await fetch('http://localhost:3000/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        messages, 
+                        model: models[currentModel],
+                        stream: true 
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Request failed');
+                }
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let accumulated = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    const chunk = decoder.decode(value, { stream: true });
+                    accumulated += chunk;
+                    responseDiv.textContent = accumulated;
+                }
+
+                updateStatus('✅ Streaming test successful!', 'success');
+            } catch (error) {
+                responseDiv.textContent = `Error: ${error.message}`;
+                updateStatus(`❌ Test failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function testSystemDesign() {
+            updateStatus('Testing system design question...', 'info');
+            clearResponse();
+            
+            const responseDiv = document.getElementById('response');
+            responseDiv.innerHTML = '<span class="streaming">● Streaming...</span>\n\n';
+            
+            const messages = [
+                { role: 'system', content: 'You are a Lead Architect conducting a rigorous technical systems interview. Be concise and sharp. Probe for scalability constraints, trade-offs, and real-world failure modes.' },
+                { role: 'user', content: 'Design a globally distributed rate-limiter from scratch. Walk me through your approach.' }
+            ];
+
+            try {
+                const response = await fetch('http://localhost:3000/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        messages, 
+                        model: models[currentModel],
+                        stream: true 
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Request failed');
+                }
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let accumulated = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    const chunk = decoder.decode(value, { stream: true });
+                    accumulated += chunk;
+                    responseDiv.textContent = accumulated;
+                }
+
+                updateStatus('✅ System design test successful!', 'success');
+            } catch (error) {
+                responseDiv.textContent = `Error: ${error.message}`;
+                updateStatus(`❌ Test failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-test on load
+        window.addEventListener('load', () => {
+            console.log('Interview Agent Test Page Loaded');
+            console.log('Available tests:');
+            console.log('1. Basic Chat - Non-streaming request');
+            console.log('2. Streaming - Real-time streaming response');
+            console.log('3. System Design - Complex technical question');
+        });
+    </script>
+</body>
+</html>
