@@ -5,6 +5,13 @@ import { onAuthStateChanged, User, signOut, deleteUser } from "firebase/auth";
 import { auth, db } from "@/lib/firebase";
 import { doc, getDoc, setDoc, onSnapshot, deleteDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
+import { 
+  getGuestSession, 
+  clearGuestSession, 
+  createGuestSession, 
+  updateGuestProfile,
+  GuestSession 
+} from "@/lib/guestSession";
 
 export interface UserProfile {
   uid: string;
@@ -34,9 +41,13 @@ interface AuthContextType {
   profile: UserProfile | null;
   loading: boolean;
   isConfigured: boolean;
+  isGuest: boolean;
+  guestSession: GuestSession | null;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   deleteAccount: () => Promise<void>;
+  startGuestSession: () => void;
+  convertGuestToUser: () => void;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -44,18 +55,33 @@ const AuthContext = createContext<AuthContextType>({
   profile: null,
   loading: true,
   isConfigured: false,
+  isGuest: false,
+  guestSession: null,
   logout: async () => { },
   refreshProfile: async () => { },
-  deleteAccount: async () => { }
+  deleteAccount: async () => { },
+  startGuestSession: () => { },
+  convertGuestToUser: () => { }
 });
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [guestSession, setGuestSession] = useState<GuestSession | null>(null);
+  const [isGuest, setIsGuest] = useState(false);
   const router = useRouter();
 
   const refreshProfile = async () => {
+    if (isGuest && guestSession) {
+      // For guest users, just refresh from localStorage
+      const session = getGuestSession();
+      if (session) {
+        setProfile(session.profile);
+      }
+      return;
+    }
+    
     if (!user || !db) return;
     const docRef = doc(db, "users", user.uid);
     const docSnap = await getDoc(docRef);
@@ -65,12 +91,40 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const logout = async () => {
+    if (isGuest) {
+      // Clear guest session
+      clearGuestSession();
+      setGuestSession(null);
+      setIsGuest(false);
+      setProfile(null);
+      router.push("/");
+      return;
+    }
+    
     if (auth) {
       await signOut(auth);
     }
     setUser(null);
     setProfile(null);
     router.push("/");
+  };
+
+  const startGuestSession = () => {
+    const session = createGuestSession();
+    setGuestSession(session);
+    setProfile(session.profile);
+    setIsGuest(true);
+    setLoading(false);
+    router.push('/dashboard');
+  };
+
+  const convertGuestToUser = () => {
+    // Clear guest session and redirect to signup
+    clearGuestSession();
+    setGuestSession(null);
+    setIsGuest(false);
+    setProfile(null);
+    router.push('/signup');
   };
 
   const deleteAccount = async () => {
@@ -91,6 +145,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   useEffect(() => {
+    // Check for existing guest session first
+    const existingGuestSession = getGuestSession();
+    if (existingGuestSession) {
+      setGuestSession(existingGuestSession);
+      setProfile(existingGuestSession.profile);
+      setIsGuest(true);
+      setLoading(false);
+      return;
+    }
+
     if (!auth) {
       setLoading(false);
       return;
@@ -114,6 +178,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       // 2. Reset states for new user
       setUser(firebaseUser);
       setProfile(null);
+      setIsGuest(false);
+      setGuestSession(null);
 
       if (firebaseUser && db) {
         const userDocRef = doc(db, "users", firebaseUser.uid);
@@ -193,9 +259,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       profile,
       loading,
       isConfigured: !!auth,
+      isGuest,
+      guestSession,
       logout,
       refreshProfile,
-      deleteAccount
+      deleteAccount,
+      startGuestSession,
+      convertGuestToUser
     }}>
       {loading ? (
         <div className="fixed inset-0 bg-[#0d1515] z-[9999] flex flex-col items-center justify-center font-mono p-4">

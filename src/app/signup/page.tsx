@@ -11,7 +11,7 @@ import { useAuth } from "@/components/auth/AuthContext"
 
 export default function SignupPage() {
   const router = useRouter()
-  const { isConfigured } = useAuth()
+  const { isConfigured, startGuestSession } = useAuth()
 
   // Standard Signup State
   const [name, setName] = useState("")
@@ -270,6 +270,16 @@ export default function SignupPage() {
                     <path d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
                   </svg>
                   <span>Google Relay</span>
+                </button>
+
+                <button 
+                  type="button"
+                  onClick={startGuestSession}
+                  disabled={isLoading}
+                  className="w-full bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/20 text-purple-300 font-bold py-4 rounded-2xl hover:from-purple-500/20 hover:to-pink-500/20 hover:border-purple-500/30 transition-all flex items-center justify-center gap-3 group/guest"
+                >
+                  <Sparkles className="h-5 w-5 group-hover/guest:rotate-12 transition-transform" />
+                  <span>Try as Guest</span>
                 </button>
               </div>
             </form>

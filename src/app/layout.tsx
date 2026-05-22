@@ -4,6 +4,7 @@ import "./globals.css";
 import AICompanion from "@/components/layout/AICompanion";
 import { AuthProvider } from "@/components/auth/AuthContext";
 import OnboardingModal from "@/components/auth/OnboardingModal";
+import GuestBanner from "@/components/auth/GuestBanner";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -26,6 +27,7 @@ export default function RootLayout({
       <body className={`font-body-md text-on-surface bg-background min-h-screen`} suppressHydrationWarning>
         <div className="crt-overlay"></div>
         <AuthProvider>
+          <GuestBanner />
           {children}
           <AICompanion />
           <OnboardingModal />
